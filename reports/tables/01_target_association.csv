@@ -1,30 +1,30 @@
-,siła,miara
-stays_in_weekend_nights,0.002,|r Pearsona|
-children,0.005,|r Pearsona|
-arrival_date_day_of_month,0.006,|r Pearsona|
-arrival_date_week_number,0.008,|r Pearsona|
-arrival_date_year,0.017,|r Pearsona|
-stays_in_week_nights,0.025,|r Pearsona|
-babies,0.032,|r Pearsona|
-adr,0.048,|r Pearsona|
-meal,0.05,V Craméra
-days_in_waiting_list,0.054,|r Pearsona|
-previous_bookings_not_canceled,0.057,|r Pearsona|
-adults,0.06,|r Pearsona|
-arrival_date_month,0.07,V Craméra
-reserved_room_type,0.074,V Craméra
-is_repeated_guest,0.085,|r Pearsona|
-previous_cancellations,0.11,|r Pearsona|
-customer_type,0.136,V Craméra
-hotel,0.137,V Craméra
-company,0.141,V Craméra
-booking_changes,0.144,|r Pearsona|
-distribution_channel,0.177,V Craméra
-required_car_parking_spaces,0.195,|r Pearsona|
-assigned_room_type,0.203,V Craméra
-total_of_special_requests,0.235,|r Pearsona|
-market_segment,0.267,V Craméra
-lead_time,0.293,|r Pearsona|
-country,0.361,V Craméra
-agent,0.386,V Craméra
-deposit_type,0.481,V Craméra
+,MI,|r Pearsona|
+deposit_type,0.1327,
+agent,0.0858,
+lead_time,0.0841,0.2931
+adr,0.0745,0.0476
+country,0.0704,
+previous_cancellations,0.0408,0.1101
+market_segment,0.0388,
+total_of_special_requests,0.0359,0.2347
+required_car_parking_spaces,0.0301,0.1955
+assigned_room_type,0.0226,
+booking_changes,0.021,0.1444
+distribution_channel,0.0188,
+company,0.0146,
+days_in_waiting_list,0.0139,0.0542
+customer_type,0.0105,
+hotel,0.0101,
+stays_in_week_nights,0.0096,0.0248
+arrival_date_day_of_month,0.0083,0.0061
+previous_bookings_not_canceled,0.0063,0.0574
+arrival_date_week_number,0.0046,0.0081
+is_repeated_guest,0.0042,0.0848
+adults,0.0037,0.06
+reserved_room_type,0.0028,
+arrival_date_month,0.0025,
+meal,0.0015,
+stays_in_weekend_nights,0.0007,0.0018
+babies,0.0005,0.0325
+arrival_date_year,0.0004,0.0167
+children,0.0003,0.005

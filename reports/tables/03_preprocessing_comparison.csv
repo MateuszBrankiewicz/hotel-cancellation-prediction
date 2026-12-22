@@ -1,19 +1,34 @@
-model,wariant,f1,roc_auc,fit_time_s
-Regresja logistyczna,bez skalowania,0.5791,0.8512,68.7141
-Regresja logistyczna,StandardScaler,0.5804,0.8517,3.6776
-Regresja logistyczna,MinMaxScaler,0.569,0.8474,3.4703
-Regresja logistyczna,RobustScaler,0.5801,0.8514,9.2605
-Regresja logistyczna,SelectKBest (k=30),0.5402,0.8374,0.9781
-Regresja logistyczna,PCA (95% war.),0.5402,0.8294,0.719
-KNN,bez skalowania,0.2839,0.6771,0.3286
-KNN,StandardScaler,0.594,0.8348,0.3599
-KNN,MinMaxScaler,0.5221,0.8021,0.3454
-KNN,RobustScaler,0.5889,0.8293,0.4218
-KNN,SelectKBest (k=30),0.6123,0.8561,0.4504
-KNN,PCA (95% war.),0.5741,0.8321,0.4628
-Random Forest,bez skalowania,0.6885,0.9021,26.4372
-Random Forest,StandardScaler,0.6888,0.9021,23.0869
-Random Forest,MinMaxScaler,0.6883,0.9021,22.5721
-Random Forest,RobustScaler,0.6886,0.9022,22.5701
-Random Forest,SelectKBest (k=30),0.6513,0.8782,14.4141
-Random Forest,PCA (95% war.),0.6404,0.8783,111.6392
+model,wariant,f1,roc_auc
+Naive Bayes,bez skalowania,0.531,0.7477
+Naive Bayes,StandardScaler,0.5327,0.7476
+Naive Bayes,MinMaxScaler,0.5374,0.7478
+Naive Bayes,RobustScaler,0.5334,0.7477
+Naive Bayes,PowerTransformer,0.5365,0.7594
+Naive Bayes,log1p + Standard,0.5346,0.7577
+Naive Bayes,Label Encoding,0.4778,0.733
+Naive Bayes,selekcja: korelacja,0.5052,0.7635
+Naive Bayes,selekcja: MI,0.4982,0.7655
+Naive Bayes,PCA (95% war.),0.5704,0.7806
+Naive Bayes,usunięcie outlierów IQR,0.529,0.7541
+KNN,bez skalowania,0.2839,0.6771
+KNN,StandardScaler,0.594,0.8348
+KNN,MinMaxScaler,0.5221,0.8021
+KNN,RobustScaler,0.5889,0.8293
+KNN,PowerTransformer,0.608,0.843
+KNN,log1p + Standard,0.6108,0.8459
+KNN,Label Encoding,0.5566,0.822
+KNN,selekcja: korelacja,0.6067,0.8513
+KNN,selekcja: MI,0.5998,0.8528
+KNN,PCA (95% war.),0.5741,0.8321
+KNN,usunięcie outlierów IQR,0.5768,0.8279
+Random Forest,bez skalowania,0.6857,0.9006
+Random Forest,StandardScaler,0.6853,0.9006
+Random Forest,MinMaxScaler,0.6857,0.9006
+Random Forest,RobustScaler,0.6859,0.9006
+Random Forest,PowerTransformer,0.6853,0.9005
+Random Forest,log1p + Standard,0.6858,0.9006
+Random Forest,Label Encoding,0.6848,0.8986
+Random Forest,selekcja: korelacja,0.6542,0.8799
+Random Forest,selekcja: MI,0.643,0.8747
+Random Forest,PCA (95% war.),0.6372,0.8762
+Random Forest,usunięcie outlierów IQR,0.6746,0.8982

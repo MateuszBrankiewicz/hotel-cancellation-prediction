@@ -22,8 +22,8 @@ reserved_room_type,str,10,0,C,kategoryczna
 assigned_room_type,str,12,0,C,kategoryczna
 booking_changes,int64,21,0,3,liczbowa
 deposit_type,str,3,0,No Deposit,kategoryczna
-agent,float64,333,16340,,liczbowa
-company,float64,352,112593,,liczbowa
+agent,float64,333,16340,,kategoryczna
+company,float64,352,112593,,kategoryczna
 days_in_waiting_list,int64,128,0,0,liczbowa
 customer_type,str,4,0,Transient,kategoryczna
 adr,float64,8879,0,0.0,liczbowa

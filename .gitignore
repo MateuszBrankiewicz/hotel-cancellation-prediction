@@ -1,15 +1,21 @@
-# dane i modele
+# dane i modele (odtwarzane przez pipeline)
 data/raw/*
 data/processed/*
 !data/**/.gitkeep
 models/*
 !models/.gitkeep
 
+# materiały z zajęć
+*.pdf
+
 # python
 __pycache__/
 *.pyc
+*.egg-info/
 .venv/
 venv/
+.pytest_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 
 # IDE / system

@@ -1,0 +1,7 @@
+model,cv_roc_auc,cv_f1,cv_recall
+Random Forest,0.9082,0.698,0.6471
+MLP (PyTorch),0.8993,0.6859,0.6538
+Drzewo decyzyjne,0.8765,0.6566,0.6131
+SVM,0.8732,0.6571,0.6065
+KNN,0.8475,0.607,0.5362
+Naive Bayes,0.7698,0.5496,0.8471

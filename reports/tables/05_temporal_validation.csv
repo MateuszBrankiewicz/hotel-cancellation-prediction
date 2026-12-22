@@ -1,3 +1,0 @@
-walidacja,n_train,n_test,accuracy,precision,recall,f1,roc_auc,pr_auc
-losowy podział 80/20,69782,17446,0.8475,0.7498,0.6691,0.7072,0.9135,0.8013
-czasowa (2015–16 → 2017),55596,31632,0.7732,0.7133,0.4852,0.5775,0.8314,0.688

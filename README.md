@@ -1,14 +1,21 @@
 # 🏨 Hotel Booking Cancellation Prediction
 
+[![tests](https://github.com/MateuszBrankiewicz/hotel-cancellation-prediction/actions/workflows/tests.yml/badge.svg)](https://github.com/MateuszBrankiewicz/hotel-cancellation-prediction/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6%2B-orange)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-red)
+
 > Czy klient anuluje rezerwację? Klasyfikacja binarna na 87 tys. unikalnych rezerwacji hotelowych.
 
-**Najlepszy model: Gradient Boosting · ROC AUC = 0.914 · F1 = 0.733 · recall = 0.79** (zbiór testowy, próg dobrany pod max F1)
+**Najlepszy model: Random Forest · ROC AUC = 0.913 · F1 = 0.732 · recall = 0.84** (zbiór testowy, próg wyznaczony metodą minimalnej odległości od punktu idealnego na krzywej ROC)
 
-![ROC i Precision-Recall](reports/figures/05_roc_pr_curves.png)
+![ROC i Precision-Recall](reports/figures/06_roc_pr_curves.png)
 
-Projekt zaliczeniowy z przedmiotu **Systemy sztucznej inteligencji**. Obejmuje cały proces pracy z danymi:
-EDA → czyszczenie i przygotowanie danych → porównanie 6 modeli z walidacją krzyżową → strojenie
-hiperparametrów → sieć neuronowa MLP → analiza progu decyzyjnego, błędów i ograniczeń.
+Projekt zaliczeniowy z przedmiotu **Systemy sztucznej inteligencji**. Wykorzystuje wyłącznie metody
+z zajęć laboratoryjnych: przygotowanie danych (imputacja, skalowanie, kodowanie, IQR, PCA, selekcja
+cech korelacją i informacją wzajemną), klasyfikatory Naive Bayes / KNN / SVM / drzewo decyzyjne /
+Random Forest, walidację krzyżową, Grid i Randomized Search, metryki z krzywymi ROC i PR oraz wybór progu
+(Youden, minimalna odległość), wykrywanie anomalii (Isolation Forest, LOF) i sieć MLP w PyTorch.
 
 ---
 
@@ -18,167 +25,218 @@ Anulowane rezerwacje to realny koszt dla hoteli: puste pokoje, utracony przychó
 Cel: na podstawie informacji **dostępnych w momencie rezerwacji** przewidzieć, czy zostanie ona anulowana.
 
 - **Typ problemu:** klasyfikacja binarna, zmienna docelowa `is_canceled` (1 = anulowana)
-- **Metryki:** accuracy, precision, recall, F1, ROC AUC, PR AUC (average precision)
+- **Metryki:** accuracy, precision, recall, F1, macierz pomyłek, ROC AUC, PR AUC
 
 ## 📊 Dane
 
 | | |
 |---|---|
-| Źródło | [Kaggle – Hotel Booking Demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) |
+| Źródło | [Kaggle – Hotel Booking Demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) (CC BY 4.0) |
 | Publikacja | Antonio, N., Almeida, A., Nunes, L. (2019). *Hotel booking demand datasets*. Data in Brief, 22, 41–49. [doi](https://doi.org/10.1016/j.dib.2018.11.126) |
 | Obserwacje | 119 390 rezerwacji (przyjazdy 07.2015 – 08.2017), City Hotel (Lizbona) i Resort Hotel (Algarve) |
-| Cechy | 31 + target: 19 liczbowych, 12 kategorycznych (w tym daty) |
-| Klasy | 37% anulowanych (surowe) → 27.5% po usunięciu duplikatów |
+| Cechy | 31 + zmienna docelowa: 17 liczbowych, 14 kategorycznych (w tym daty i identyfikatory agentów) |
+| Klasy | 37% anulowanych (dane surowe) → 27.5% po usunięciu duplikatów |
 
 ### Kluczowe decyzje przy przygotowaniu danych
 
 | Problem | Decyzja |
 |---|---|
-| **31 994 duplikatów (27%)** – brak ID rezerwacji, najpewniej rezerwacje grupowe | Usunięte. Z duplikatami CV ROC AUC = 0.944, bez = 0.906 → identyczne wiersze w foldzie uczącym i walidacyjnym **sztucznie zawyżają wynik** |
+| **31 994 duplikatów (27%)**: brak ID rezerwacji, najpewniej rezerwacje grupowe | Usunięte. Z duplikatami CV ROC AUC = 0.957, bez nich 0.904: te same wiersze w foldzie uczącym i walidacyjnym **sztucznie zawyżają wynik** |
 | **Data leakage:** `reservation_status` (Canceled / Check-Out / No-Show) jednoznacznie wyznacza target; `assigned_room_type` znany dopiero przy zameldowaniu | Kolumny usunięte |
 | Braki: `company` 94%, `agent` 14%, `country` 0.4% | `company` → flaga `has_company`; `agent` → kategoria (0 = brak); `country` → "unknown" |
 | Rekordy niemożliwe: 0 gości (166), `adr` < 0 lub = 5400 | Usunięte |
-| Outliery `lead_time`, długie pobyty | Realne wartości – zostają (porównany RobustScaler) |
-| 158 cech po One-Hot Encoding | Rzadkie kategorie (<100 wystąpień) łączone w „infrequent” |
+| Obserwacje odstające (IQR) w `lead_time`, `adr`, długości pobytu | Realne wartości, więc zostają (usunięcie sprawdzone eksperymentalnie, nie pomaga) |
+| 158 cech po One-Hot Encoding | Kategorie rzadsze niż 100 wystąpień łączone w „infrequent” |
 
 ## 📈 Wyniki
 
-### Finalne modele – zbiór testowy (17 446 rezerwacji, próg 0.5)
+### Finalne modele: zbiór testowy (17 446 rezerwacji, domyślna reguła decyzyjna)
 
 | Model | Accuracy | Precision | Recall | F1 | ROC AUC | PR AUC | CV ROC AUC |
 |---|---|---|---|---|---|---|---|
-| Baseline (najczęstsza klasa) | 0.725 | – | 0.000 | 0.000 | 0.500 | 0.275 | 0.500 |
-| Regresja logistyczna (strojona) | 0.766 | 0.550 | **0.810** | 0.655 | 0.859 | 0.681 | 0.853 |
-| KNN (k=15) | 0.803 | 0.681 | 0.536 | 0.600 | 0.845 | 0.671 | 0.835 |
-| Drzewo decyzyjne | 0.798 | 0.629 | 0.645 | 0.637 | 0.751 | 0.506 | 0.739 |
-| Random Forest (strojony) | 0.846 | **0.758** | 0.648 | 0.699 | 0.912 | 0.798 | 0.908 |
-| **Gradient Boosting (strojony)** | **0.848** | 0.750 | 0.669 | **0.707** | **0.914** | **0.801** | **0.910** |
-| MLP (256, ReLU) | 0.837 | 0.739 | 0.629 | 0.679 | 0.904 | 0.783 | 0.898 |
+| Baseline (najczęstsza klasa) | 0.725 | – | 0.000 | 0.000 | 0.500 | – | 0.500 |
+| Naive Bayes | 0.616 | 0.406 | **0.849** | 0.549 | 0.773 | 0.559 | 0.770 |
+| KNN | 0.814 | 0.707 | 0.552 | 0.620 | 0.857 | 0.698 | 0.848 |
+| SVM (RBF, próbka 20 tys.) | 0.828 | 0.721 | 0.615 | 0.664 | 0.877 | 0.746 | 0.873 |
+| Drzewo decyzyjne | 0.830 | 0.720 | 0.622 | 0.668 | 0.885 | 0.747 | 0.877 |
+| **Random Forest** | **0.848** | **0.759** | 0.657 | **0.704** | **0.913** | **0.800** | **0.908** |
+| MLP (PyTorch) | 0.837 | 0.721 | 0.666 | 0.692 | 0.903 | 0.779 | 0.899 |
 
-![Porównanie](reports/figures/05_final_comparison.png)
+Wszystkie modele po strojeniu hiperparametrów. Ostatnia kolumna to 5-krotna walidacja krzyżowa na zbiorze uczącym:
+na jej podstawie wybierany jest najlepszy model, a zbiór testowy służy wyłącznie do końcowej oceny.
+
+![Porównanie](reports/figures/06_final_comparison.png)
 
 ### Strojenie hiperparametrów (5-fold CV, przed → po)
 
-| Model | Metoda | ROC AUC | F1 | Recall |
+| Model | Metoda | ROC AUC | F1 | Najlepsze parametry |
 |---|---|---|---|---|
-| Regresja logistyczna | GridSearchCV (10 kombinacji) | 0.852 → 0.853 | 0.580 → **0.649** | 0.507 → **0.801** |
-| Random Forest | RandomizedSearchCV (20 × 3-fold) | 0.902 → 0.908 | 0.689 → 0.691 | 0.629 → 0.635 |
-| Gradient Boosting | RandomizedSearchCV (30 × 3-fold) | 0.904 → **0.910** | 0.685 → **0.702** | 0.635 → 0.663 |
-| MLP | dobór parametrów krok po kroku | 0.887 → 0.898 | 0.672 → 0.682 | 0.660 → 0.639 |
+| Naive Bayes | GridSearchCV (12) | 0.748 → 0.770 | 0.533 → 0.550 | `var_smoothing=0.01` |
+| KNN | RandomizedSearchCV (12) | 0.835 → 0.848 | 0.594 → 0.607 | `n_neighbors=29, weights=distance, p=1` |
+| SVM | GridSearchCV (6) | 0.869 → 0.873 | 0.625 → 0.657 | `kernel=rbf, C=10` |
+| Drzewo decyzyjne | GridSearchCV (90) | 0.739 → **0.877** | 0.620 → 0.657 | `max_depth=15, min_samples_leaf=20, entropy` |
+| Random Forest | RandomizedSearchCV (20) | 0.902 → 0.908 | 0.689 → 0.698 | `300 drzew, max_features=0.2, min_samples_leaf=2` |
+| MLP (PyTorch) | dobór krok po kroku | 0.890 → 0.899 | 0.660 → 0.686 | `[64, 32], ReLU, Adam lr=1e-3, batch 64, 11 epok` |
 
-Duży skok F1 regresji logistycznej to zasługa `class_weight="balanced"` – model przesuwa się w stronę wyższego
-recall kosztem precyzji, ale jego zdolność rozróżniania klas (ROC AUC) prawie się nie zmienia.
+Największy zysk ma drzewo decyzyjne: bez ograniczenia głębokości jest silnie przeuczone (ROC AUC 0.74), a po
+ograniczeniu `max_depth` i `min_samples_leaf` dorównuje SVM.
 
 ![Strojenie](reports/figures/04_tuning_before_after.png)
 
-### Sieć neuronowa (MLP)
+### Sieć neuronowa (MLP, PyTorch)
 
-Wejście: 147–158 cech (OHE + standaryzacja) → warstwy ukryte ReLU → 1 neuron sigmoidalny, Adam, entropia krzyżowa.
+Architektura: 147–158 cech (One-Hot + standaryzacja) → `Linear → ReLU → … → Linear(2)` (logity),
+`CrossEntropyLoss`, optymalizator Adam. Punkt wyjścia to konfiguracja z laboratorium (`[64, 32]`, ReLU,
+lr = 1e-3, batch 256, 3 epoki).
 
 | Parametr | Badane wartości | Wybrane | Obserwacja |
 |---|---|---|---|
-| architektura | (16) … (256,128,64) | (256,) | różnice ≤ 0.004 ROC AUC – większa sieć nie pomaga, dane tabelaryczne |
-| aktywacja | relu / tanh / logistic | relu | tanh i logistic gorsze i wolniejsze |
-| alpha (L2) | 1e-5 … 1.0 | 1e-4 | alpha = 1 wyraźnie niedouczona (0.886) |
-| learning rate | 1e-4 … 1e-2 | 1e-3 | za mały → 69 epok, za duży → niestabilnie |
-| early stopping | tak / nie (150 epok) | tak | **bez ES: train ROC AUC 0.98 vs walidacja 0.88 → przeuczenie** |
+| liczba epok | 1–60 (krzywe uczenia) | 11 | **po 11 epokach strata walidacyjna rośnie, a ucząca dalej spada: przeuczenie** |
+| architektura | (16) … (256, 128, 64) | (64, 32) | większe sieci lepiej dopasowują zbiór uczący (do 0.95), ale nie walidacyjny (≤ 0.897) |
+| aktywacja | ReLU / tanh / sigmoid | ReLU | sigmoid wyraźnie gorsza (0.870): zanikający gradient |
+| learning rate | 1e-4 … 1e-2 | 1e-3 | 1e-4 w 11 epokach się nie douczy (0.875) |
+| dropout | 0 / 0.1 / 0.25 / 0.5 | 0 | przy wybranej liczbie epok regularyzacja nie jest potrzebna |
+| batch size | 64 / 256 / 1024 | 64 | więcej kroków optymalizacji na epokę |
 
-![MLP](reports/figures/04_mlp_parameter_sweeps.png)
+![MLP](reports/figures/05_mlp_parameter_sweeps.png)
+![Krzywe uczenia](reports/figures/05_mlp_learning_curves.png)
 
-### Wpływ przetwarzania danych (5-fold CV, ROC AUC)
+### Wpływ przygotowania danych (5-fold CV, ROC AUC)
 
-| Model | bez skalowania | Standard | MinMax | Robust | SelectKBest(30) | PCA(95%) |
-|---|---|---|---|---|---|---|
-| Regresja logistyczna | 0.851 | **0.852** | 0.847 | 0.851 | 0.837 | 0.829 |
-| KNN | 0.677 | 0.835 | 0.802 | 0.829 | **0.856** | 0.832 |
-| Random Forest | 0.902 | 0.902 | 0.902 | 0.902 | 0.878 | 0.878 |
+| Wariant | KNN | Naive Bayes | Random Forest |
+|---|---|---|---|
+| bez skalowania | 0.677 | 0.748 | **0.901** |
+| StandardScaler | 0.835 | 0.748 | **0.901** |
+| MinMaxScaler | 0.802 | 0.748 | **0.901** |
+| RobustScaler | 0.829 | 0.748 | **0.901** |
+| PowerTransformer (Yeo-Johnson) | 0.843 | 0.759 | 0.900 |
+| log1p + StandardScaler | 0.846 | 0.758 | **0.901** |
+| Label Encoding (zamiast One-Hot) | 0.822 | 0.733 | 0.899 |
+| selekcja: korelacja \|r\| > 0.05 (38 cech) | 0.851 | 0.763 | 0.880 |
+| selekcja: informacja wzajemna > 0.005 (24 cechy) | **0.853** | 0.766 | 0.875 |
+| PCA (95% wariancji, 37 składowych) | 0.832 | **0.781** | 0.876 |
+| usunięcie outlierów IQR (z foldu uczącego) | 0.828 | 0.754 | 0.898 |
 
-- KNN bez skalowania jest bezużyteczny (dominuje `lead_time`), a selekcja cech **pomaga** mu (mniej wymiarów → lepsze odległości).
-- Drzewa są niewrażliwe na skalowanie; selekcja cech i PCA szkodzą wszystkim pozostałym modelom – po OHE cechy niosą informację, której liniowe filtry nie wychwytują.
+- **KNN** bez skalowania jest prawie bezużyteczny, bo odległości zdominowane przez `lead_time` i `adr`.
+  Najbardziej zyskuje na selekcji cech: mniej wymiarów to bardziej sensowne sąsiedztwo.
+- **Naive Bayes** zyskuje na PCA: składowe główne są nieskorelowane, a to założenie modelu.
+- **Random Forest** jest niewrażliwy na skalowanie, a selekcja cech i PCA mu szkodzą, bo tracą informację, którą drzewa potrafią wykorzystać.
+- Usuwanie outlierów nie pomaga żadnemu modelowi: długie `lead_time` to realne, informatywne rezerwacje.
 
 ![Preprocessing](reports/figures/03_preprocessing_heatmap.png)
 
-### Próg decyzyjny (Gradient Boosting)
+### Próg decyzyjny (Random Forest)
 
-Próg dobrany na predykcjach out-of-fold ze **zbioru uczącego**, sprawdzony na testowym:
+Progi wyznaczone na zbiorze walidacyjnym (20% zbioru uczącego), sprawdzone na zbiorze testowym:
 
-| Próg | Precision | Recall | F1 | Koszt* |
+| Próg | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|
-| 0.50 (domyślny) | 0.750 | 0.669 | 0.707 | 0.244 |
-| **0.36 (max F1)** | 0.682 | **0.792** | **0.733** | 0.216 |
-| 0.33 (min kosztu) | 0.663 | 0.815 | 0.731 | 0.216 |
+| domyślny 0.50 | **0.848** | **0.759** | 0.657 | 0.704 |
+| statystyka Youdena (J = TPR − FPR) 0.29 | 0.822 | 0.629 | **0.858** | 0.726 |
+| **min. odległość od (0, 1) na ROC 0.31** | 0.831 | 0.650 | 0.839 | **0.732** |
 
-\* założenie: niewykryte anulowanie (FN) kosztuje 2× więcej niż fałszywy alarm (FP).
-Obniżenie progu wykrywa o **12 p.p. więcej anulowań** przy niewielkim spadku precyzji.
+Obniżenie progu wykrywa **o 18 p.p. więcej anulowań** kosztem precyzji. Dla hotelu przeoczone anulowanie
+(pusty pokój) jest zwykle droższe niż fałszywy alarm, więc niższy próg ma sens biznesowy.
 
-![Próg](reports/figures/05_threshold_analysis.png)
+![Próg](reports/figures/06_threshold_analysis.png)
 
-### Najważniejsze cechy (permutation importance)
+### Najważniejsze cechy (Random Forest)
 
-`country` > `market_segment` > `required_car_parking_spaces` > `agent` > `lead_time` > `total_of_special_requests`.
-Rezerwacje z miejscem parkingowym praktycznie nigdy nie są anulowane, a każde specjalne życzenie obniża ryzyko.
+`lead_time` > `country` > `agent` > `adr` > `total_of_special_requests` > daty przyjazdu > `market_segment`
+> `required_car_parking_spaces`. Każde specjalne życzenie i zarezerwowane miejsce parkingowe obniża ryzyko anulowania.
+
+### Analiza błędów
+
+Model najsłabiej radzi sobie z rezerwacjami „last minute” (0–7 dni przed przyjazdem: recall 0.36) i z
+segmentami Direct / Corporate (recall ~0.5), czyli tam, gdzie anulowania są rzadkie (9–15%). Najlepiej
+z rezerwacjami grupowymi i z wyprzedzeniem ponad roku. Analiza wykrywania anomalii pokazuje, że rezerwacje
+nietypowe wg Local Outlier Factor są anulowane w 56% (średnia 37%).
+
+![Analiza błędów](reports/figures/06_error_analysis.png)
 
 ## 💡 Wnioski
 
-1. **Wybrany model: Gradient Boosting (HistGradientBoosting) po strojeniu** – najwyższe CV ROC AUC (0.910),
-   potwierdzone na teście (0.914, F1 0.733 przy progu 0.36). Wybór na podstawie walidacji krzyżowej, nie testu.
-   Random Forest jest praktycznie równy (różnica w granicach odchylenia CV), ale GB ma nieco lepszy
-   recall, F1 i PR AUC.
-2. **Zespoły drzew > MLP > modele liniowe / KNN.** Na danych tabelarycznych z wieloma kategoriami sieć
-   neuronowa nie pobiła boostingu, mimo strojenia – zgodnie z obserwacjami w literaturze.
-3. **Strojenie daje mało (+0.005 ROC AUC)** w porównaniu z decyzjami o danych: duplikaty (+0.04 fałszywego
-   wzrostu), leakage (fałszywe ~100%) i dobór progu (+0.03 F1, +12 p.p. recall).
+1. **Wybrany model: Random Forest po strojeniu.** Ma najwyższe CV ROC AUC (0.908), co potwierdza zbiór
+   testowy (0.913). Z progiem 0.31 osiąga F1 0.732 i wykrywa 84% anulowań.
+2. **MLP jest drugi (0.899)** i wyprzedza SVM, drzewo, KNN i Naive Bayes, ale nie pokonuje lasu losowego.
+   To typowe dla danych tabelarycznych z wieloma kategoriami. Sieć szybko się przeucza: optimum to 11 epok.
+3. **Decyzje o danych ważą więcej niż strojenie.** Duplikaty dają fałszywe +0.05 ROC AUC, a wyciek przez
+   `reservation_status` fałszywe ~100%. Dobór progu daje +0.03 F1 i +18 p.p. recall. Strojenie Random
+   Forest dało tylko +0.006 ROC AUC, choć dla drzewa decyzyjnego było kluczowe (+0.14).
 
 ## ⚠️ Ograniczenia
 
-- **Walidacja czasowa:** uczenie na 2015–16, test na 2017 → ROC AUC spada z **0.914 do 0.831**, recall do 0.49.
-  Odsetek anulowań rośnie z roku na rok (20% → 27% → 32%) – model wymaga regularnego douczania.
-- Dane z **dwóch hoteli w Portugalii** – wyniki nie przenoszą się automatycznie na inne obiekty.
-- `country` (najważniejsza cecha) w oryginalnych danych mogła być uzupełniana przy zameldowaniu, co mogło
-  częściowo wprowadzić leakage (kraj „PRT” jest nadreprezentowany wśród anulowań).
-- `booking_changes`, `days_in_waiting_list` mogą zmieniać się w czasie – w produkcji trzeba by użyć ich stanu
-  z chwili predykcji.
+- **Walidacja czasowa:** przy uczeniu na latach 2015–16 i teście na 2017 ROC AUC spada z **0.913 do 0.828**,
+  a recall do 0.46. Odsetek anulowań rośnie z roku na rok (20% → 27% → 32%), więc model wymaga regularnego douczania.
+- Dane pochodzą z **dwóch hoteli w Portugalii**, więc wyniki nie przenoszą się automatycznie na inne obiekty.
+- `country` (druga najważniejsza cecha) mogła być w oryginalnym systemie uzupełniana przy zameldowaniu,
+  co może oznaczać częściowy wyciek informacji.
+- SVM z jądrem RBF uczony jest na próbce 20 tys. rezerwacji (złożoność ~O(n²)), co może zaniżać jego wynik.
 - Brak ID rezerwacji uniemożliwia odróżnienie prawdziwych duplikatów od identycznych rezerwacji grupowych.
-- Koszt błędów (FN = 2 × FP) to założenie ilustracyjne – realne wartości zna hotel.
+- PR AUC liczone jest jak na zajęciach (pole pod krzywą metodą trapezów). Dla modelu stałego daje to zawyżone
+  0.64, dlatego w tabeli pominięto je dla baseline'u.
 
 ## 🗂️ Struktura repozytorium
 
 ```
-├── main.py                       # uruchamia wszystkie etapy po kolei
-├── scripts/
-│   ├── 01_eda.py                 # opis danych, statystyki, braki, duplikaty, wizualizacje, korelacje, outliery, leakage
-│   ├── 02_preprocessing.py       # czyszczenie, cechy, podział, pipeline, selekcja cech, PCA, eksperyment z duplikatami
-│   ├── 03_models_cv.py           # baseline + 5 modeli, 5-fold CV, macierze pomyłek, wpływ przetwarzania danych
-│   ├── 04_tuning_and_mlp.py      # GridSearch / RandomizedSearch, MLP i wpływ jej parametrów
-│   └── 05_evaluation.py          # ROC, PR, próg decyzyjny, analiza błędów, ważność cech, walidacja czasowa
-├── src/
+├── src/hotel_cancellation/
+│   ├── __main__.py               # CLI: python -m hotel_cancellation [etapy]
 │   ├── config.py                 # ścieżki, stałe, listy cech
-│   ├── data.py                   # wczytywanie, czyszczenie, inżynieria cech, podział
-│   ├── features.py               # ColumnTransformer + Pipeline (skalery, SelectKBest, PCA)
-│   ├── evaluation.py             # metryki, CV, analiza progu
-│   └── viz.py                    # styl wykresów
+│   ├── data/
+│   │   ├── loader.py             # wczytywanie, pobieranie, podział train/test
+│   │   ├── cleaning.py           # DataCleaner: duplikaty, leakage, braki, IQR
+│   │   └── features.py           # inżynieria cech
+│   ├── preprocessing/
+│   │   ├── transformer.py        # DataTransformer: imputacja, skalery, One-Hot / Label Encoding, PCA, Pipeline
+│   │   └── selection.py          # selekcja cech: korelacja, informacja wzajemna
+│   ├── models/
+│   │   ├── factory.py            # ModelFactory: NB, KNN, SVM, drzewo, Random Forest, MLP
+│   │   └── mlp.py                # SimpleMultiLayerPerceptron (PyTorch) + interfejs scikit-learn
+│   ├── evaluation/
+│   │   ├── metrics.py            # ClassificationMetrics
+│   │   ├── thresholds.py         # ThresholdDetermination: Youden, min. odległość
+│   │   └── validation.py         # walidacja krzyżowa
+│   ├── visualization/style.py    # wspólny styl wykresów
+│   └── experiments/              # etapy projektu (każdy ma funkcję run())
+│       ├── eda.py                # 1. EDA
+│       ├── preparation.py        # 2. przygotowanie danych
+│       ├── model_comparison.py   # 3. porównanie modeli, CV, wpływ przetwarzania
+│       ├── tuning.py             # 4. Grid / Randomized Search
+│       ├── neural_network.py     # 5. MLP
+│       └── evaluation.py         # 6. ROC, PR, próg, błędy, walidacja czasowa
+├── tests/                        # testy jednostkowe (pytest, dane syntetyczne)
 ├── reports/
-│   ├── figures/                  # wszystkie wykresy (PNG)
-│   └── tables/                   # wszystkie wyniki (CSV / JSON)
-├── data/raw/                     # hotel_bookings.csv (nie commitowany – patrz data/README.md)
-└── models/                       # best_model.joblib + metadane (nie commitowane)
+│   ├── figures/                  # 25 wykresów
+│   └── tables/                   # 35 tabel z wynikami (CSV / JSON)
+├── data/                         # dane surowe i przetworzone (nie w repozytorium; patrz data/README.md)
+├── models/                       # zapisany najlepszy model (nie w repozytorium)
+├── .github/workflows/tests.yml   # CI: lint + testy
+├── Makefile
+└── pyproject.toml
 ```
-
-Skrypty mają komórki `# %%` – w VS Code / PyCharm można je uruchamiać fragmentami jak notatnik.
 
 ## 🚀 Uruchomienie
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-# pobierz dane wg data/README.md do data/raw/hotel_bookings.csv
-python main.py          # wszystkie etapy (~45 min na 8-rdzeniowym CPU)
-python main.py 1 2      # tylko wybrane etapy
+make install            # PyTorch (CPU) + pakiet; alternatywnie: pip install -e .
+make all                # wszystkie etapy; dane pobiorą się automatycznie (~35 min na 8 rdzeniach)
 ```
 
-Czas: 01 ≈ 10 s, 02 ≈ 1 min, 03 ≈ 10 min, 04 ≈ 20 min, 05 ≈ 5 min. GPU nie jest potrzebne.
-Wszystkie losowe elementy mają `random_state=42` – wyniki są powtarzalne.
+Pojedyncze etapy: `make eda`, `make prepare`, `make models`, `make tuning`, `make mlp`, `make evaluate`
+(lub `python -m hotel_cancellation eda prepare`). Etapy 4–6 korzystają z wyników poprzednich.
+
+| Etap | Czas | Wynik |
+|---|---|---|
+| `eda` | ~10 s | statystyki, braki, wizualizacje, korelacje, outliery, anomalie, leakage |
+| `prepare` | ~30 s | `data/processed/hotel_bookings_clean.csv`, selekcja cech, PCA, eksperyment z duplikatami |
+| `models` | ~10 min | 5 modeli + baseline, CV, macierze pomyłek, 11 wariantów przetwarzania |
+| `tuning` | ~20 min | Grid / Randomized Search dla 5 modeli |
+| `mlp` | ~1.5 min | dobór parametrów sieci, krzywe uczenia, porównanie z modelami klasycznymi |
+| `evaluate` | ~2.5 min | ROC, PR, progi, analiza błędów, ważność cech, walidacja czasowa, `models/best_model.joblib` |
+
+Testy i lint: `make test`, `make lint`. Wszystkie losowe elementy mają `random_state=42`, więc wyniki są powtarzalne.
 
 ## 🛠️ Technologie
 
-Python 3.12 · pandas · NumPy · scikit-learn · SciPy · matplotlib · seaborn
+Python 3.11+ · pandas · NumPy · scikit-learn · PyTorch · matplotlib · seaborn · pytest · ruff · GitHub Actions

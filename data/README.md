@@ -1,20 +1,17 @@
 # Dane
 
-Zbiór **Hotel Booking Demand** – nie jest commitowany do repozytorium.
+Zbiór **Hotel Booking Demand** (119 390 rezerwacji, 32 kolumny) – nie jest przechowywany w repozytorium.
 
-## Pobranie
+| Katalog | Zawartość | Skąd |
+|---|---|---|
+| `raw/hotel_bookings.csv` | dane surowe | pobierane automatycznie przy pierwszym uruchomieniu |
+| `processed/hotel_bookings_clean.csv` | dane po czyszczeniu i inżynierii cech (87 228 wierszy) | etap `prepare` |
 
-1. Wejdź na https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand
-2. Pobierz `hotel_bookings.csv`
-3. Umieść plik w `data/raw/hotel_bookings.csv`
+Pobieranie ręczne: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand → `hotel_bookings.csv`
+do `data/raw/`. Automatycznie pobierana jest identyczna kopia z repozytorium
+[TidyTuesday](https://github.com/rfordatascience/tidytuesday/tree/master/data/2020/2020-02-11).
 
-Albo przez Kaggle CLI:
-
-```bash
-kaggle datasets download -d jessemostipak/hotel-booking-demand -p data/raw --unzip
-```
-
-## Źródło
+## Źródło i licencja
 
 Antonio, N., Almeida, A., Nunes, L. (2019). *Hotel booking demand datasets*. Data in Brief, 22, 41–49.
-https://doi.org/10.1016/j.dib.2018.11.126
+https://doi.org/10.1016/j.dib.2018.11.126 – licencja CC BY 4.0.
