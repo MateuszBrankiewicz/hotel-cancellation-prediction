@@ -1,0 +1,5 @@
+krok,liczba_wierszy,usunięto
+dane surowe,119390,0
+usunięcie duplikatów,87396,31994
+usunięcie rezerwacji z 0 gości,87230,166
+usunięcie adr < 0 lub > 1000,87228,2

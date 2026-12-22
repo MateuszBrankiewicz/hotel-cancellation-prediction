@@ -1,0 +1,11 @@
+cecha,min,max,granica_IQR_dolna,granica_IQR_górna,outliery_IQR,outliery_IQR_%,outliery_|z|>3
+lead_time,0.0,737.0,-195.0,373.0,3005,2.52,1454
+adr,-6.38,5400.0,-15.774999999999991,211.065,3793,3.18,1138
+stays_in_weekend_nights,0.0,19.0,-3.0,5.0,265,0.22,2199
+stays_in_week_nights,0.0,50.0,-2.0,6.0,3354,2.81,1669
+adults,0.0,55.0,2.0,2.0,29710,24.88,481
+children,0.0,10.0,0.0,0.0,8590,7.2,3729
+babies,0.0,10.0,0.0,0.0,917,0.77,917
+booking_changes,0.0,21.0,0.0,0.0,18076,15.14,1570
+days_in_waiting_list,0.0,391.0,0.0,0.0,3698,3.1,1871
+previous_cancellations,0.0,26.0,0.0,0.0,6484,5.43,317

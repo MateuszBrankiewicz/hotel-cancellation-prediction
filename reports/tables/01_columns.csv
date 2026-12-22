@@ -1,0 +1,33 @@
+,typ,unikalne,braki,przykład,rodzaj
+hotel,str,2,0,Resort Hotel,kategoryczna
+is_canceled,int64,2,0,0,liczbowa
+lead_time,int64,479,0,342,liczbowa
+arrival_date_year,int64,3,0,2015,liczbowa
+arrival_date_month,str,12,0,July,kategoryczna
+arrival_date_week_number,int64,53,0,27,liczbowa
+arrival_date_day_of_month,int64,31,0,1,liczbowa
+stays_in_weekend_nights,int64,17,0,0,liczbowa
+stays_in_week_nights,int64,35,0,0,liczbowa
+adults,int64,14,0,2,liczbowa
+children,float64,5,4,0.0,liczbowa
+babies,int64,5,0,0,liczbowa
+meal,str,5,0,BB,kategoryczna
+country,str,177,488,PRT,kategoryczna
+market_segment,str,8,0,Direct,kategoryczna
+distribution_channel,str,5,0,Direct,kategoryczna
+is_repeated_guest,int64,2,0,0,liczbowa
+previous_cancellations,int64,15,0,0,liczbowa
+previous_bookings_not_canceled,int64,73,0,0,liczbowa
+reserved_room_type,str,10,0,C,kategoryczna
+assigned_room_type,str,12,0,C,kategoryczna
+booking_changes,int64,21,0,3,liczbowa
+deposit_type,str,3,0,No Deposit,kategoryczna
+agent,float64,333,16340,,liczbowa
+company,float64,352,112593,,liczbowa
+days_in_waiting_list,int64,128,0,0,liczbowa
+customer_type,str,4,0,Transient,kategoryczna
+adr,float64,8879,0,0.0,liczbowa
+required_car_parking_spaces,int64,5,0,0,liczbowa
+total_of_special_requests,int64,6,0,0,liczbowa
+reservation_status,str,3,0,Check-Out,kategoryczna
+reservation_status_date,str,926,0,2015-07-01,kategoryczna

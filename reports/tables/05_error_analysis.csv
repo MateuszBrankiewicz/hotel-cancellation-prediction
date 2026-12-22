@@ -1,0 +1,21 @@
+cecha,wartość,n,% anulowanych,recall,precision,accuracy
+hotel,City Hotel,10549,30.24,0.78,0.675,0.82
+hotel,Resort Hotel,6897,23.372,0.815,0.695,0.873
+market_segment,Complementary,133,13.534,0.222,0.5,0.865
+market_segment,Corporate,845,10.888,0.446,0.661,0.915
+market_segment,Direct,2366,14.582,0.403,0.604,0.874
+market_segment,Groups,982,27.189,0.895,0.81,0.914
+market_segment,Offline TA/TO,2751,15.594,0.83,0.676,0.911
+market_segment,Online TA,10334,35.253,0.828,0.679,0.801
+deposit_type,No Deposit,17195,26.665,0.783,0.669,0.839
+deposit_type,Non Refund,227,92.952,0.991,0.981,0.974
+customer_type,Contract,637,15.542,0.949,0.718,0.934
+customer_type,Group,103,8.738,0.667,0.857,0.961
+customer_type,Transient,14359,30.204,0.799,0.68,0.826
+customer_type,Transient-Party,2347,15.211,0.664,0.683,0.902
+lead_time_bin,0–7,3611,8.668,0.236,0.612,0.921
+lead_time_bin,8–30,3223,24.822,0.715,0.627,0.824
+lead_time_bin,31–90,4577,32.423,0.817,0.662,0.806
+lead_time_bin,91–180,3619,34.954,0.855,0.693,0.817
+lead_time_bin,181–365,2302,38.488,0.912,0.737,0.841
+lead_time_bin,>365,114,47.368,0.981,0.946,0.965

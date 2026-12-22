@@ -1,0 +1,19 @@
+model,wariant,f1,roc_auc,fit_time_s
+Regresja logistyczna,bez skalowania,0.5791,0.8512,68.7141
+Regresja logistyczna,StandardScaler,0.5804,0.8517,3.6776
+Regresja logistyczna,MinMaxScaler,0.569,0.8474,3.4703
+Regresja logistyczna,RobustScaler,0.5801,0.8514,9.2605
+Regresja logistyczna,SelectKBest (k=30),0.5402,0.8374,0.9781
+Regresja logistyczna,PCA (95% war.),0.5402,0.8294,0.719
+KNN,bez skalowania,0.2839,0.6771,0.3286
+KNN,StandardScaler,0.594,0.8348,0.3599
+KNN,MinMaxScaler,0.5221,0.8021,0.3454
+KNN,RobustScaler,0.5889,0.8293,0.4218
+KNN,SelectKBest (k=30),0.6123,0.8561,0.4504
+KNN,PCA (95% war.),0.5741,0.8321,0.4628
+Random Forest,bez skalowania,0.6885,0.9021,26.4372
+Random Forest,StandardScaler,0.6888,0.9021,23.0869
+Random Forest,MinMaxScaler,0.6883,0.9021,22.5721
+Random Forest,RobustScaler,0.6886,0.9022,22.5701
+Random Forest,SelectKBest (k=30),0.6513,0.8782,14.4141
+Random Forest,PCA (95% war.),0.6404,0.8783,111.6392
