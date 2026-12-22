@@ -33,7 +33,7 @@ from src.config import RANDOM_STATE, TABLES
 from src.data import load_dataset
 from src.evaluation import SCORING, classification_metrics, cv_evaluate, evaluate_on_test, get_cv
 from src.features import build_preprocessor, make_pipeline
-from src.viz import NEUTRAL, PALETTE, TEXT, TEXT_2, savefig, set_style
+from src.viz import NEUTRAL, PALETTE, TEXT, TEXT_2, plot_mlp_sweeps, savefig, set_style
 
 set_style()
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
@@ -190,21 +190,7 @@ sweep_df.drop(columns="loss_curve").round(4).to_csv(TABLES / "04_mlp_sweeps.csv"
 print("Finalne parametry MLP:", mlp_params)
 
 # %%
-fig, axes = plt.subplots(2, 3, figsize=(15, 8))
-for ax, (param, df) in zip(axes.flat, sweeps.items()):
-    x = np.arange(len(df))
-    ax.plot(x, df["train_roc_auc"], "o--", color=NEUTRAL, ms=6, label="ROC AUC (uczący)")
-    ax.plot(x, df["roc_auc"], "o-", color=PALETTE[0], ms=7, label="ROC AUC (walidacja)")
-    ax.plot(x, df["f1"], "s-", color=PALETTE[1], ms=7, label="F1 (walidacja)")
-    best = df["roc_auc"].idxmax()
-    ax.plot(best, df.loc[best, "roc_auc"], "o", ms=13, mfc="none", mec=TEXT, mew=1.5)
-    ax.set_xticks(x, df["wartość"], rotation=30 if param == "hidden_layer_sizes" else 0, fontsize=8)
-    ax.set_title(param)
-    ax.grid(axis="x", visible=False)
-axes.flat[0].legend(fontsize=8, loc="lower right")
-fig.suptitle("MLP – wpływ parametrów (zbiór walidacyjny; kółko = wybrana wartość)",
-             x=0.01, ha="left", fontsize=13, fontweight="bold")
-savefig(fig, "04_mlp_parameter_sweeps")
+plot_mlp_sweeps(sweep_df)
 
 fig, axes = plt.subplots(1, 2, figsize=(14, 4.2))
 arch = sweeps["hidden_layer_sizes"]

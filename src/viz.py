@@ -62,3 +62,34 @@ def savefig(fig, name: str):
     fig.savefig(FIGURES / f"{name}.png", bbox_inches="tight")
     if not INTERACTIVE:
         plt.close(fig)
+
+
+def plot_mlp_sweeps(sweep_df):
+    """Wpływ parametrów MLP: jeden panel na parametr (dane z 04_mlp_sweeps.csv)."""
+    import numpy as np
+
+    groups = list(sweep_df.groupby("parametr", sort=False))
+    fig, axes = plt.subplots(2, 3, figsize=(15, 8.4))
+    for ax, (param, df) in zip(axes.flat, groups):
+        df = df.reset_index(drop=True)
+        x = np.arange(len(df))
+        ax.plot(x, df["train_roc_auc"], "o--", color=NEUTRAL, ms=6, label="ROC AUC (zbiór uczący)")
+        ax.plot(x, df["roc_auc"], "o-", color=PALETTE[0], ms=7, label="ROC AUC (walidacja)")
+        ax.plot(x, df["f1"], "s-", color=PALETTE[1], ms=7, label="F1 (walidacja)")
+        best = df["roc_auc"].idxmax()
+        ax.plot(best, df.loc[best, "roc_auc"], "o", ms=13, mfc="none", mec=TEXT, mew=1.5,
+                label="wybrana wartość")
+        ax.set_xticks(x, df["wartość"].astype(str), rotation=30 if param == "hidden_layer_sizes" else 0,
+                      fontsize=8)
+        ax.set_title(param)
+        ax.grid(axis="x", visible=False)
+    for ax in axes.flat[len(groups):]:
+        ax.set_visible(False)
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+    fig.suptitle("MLP – wpływ parametrów (zbiór walidacyjny)", x=0.01, ha="left", y=0.995,
+                 fontsize=13, fontweight="bold")
+    fig.legend(handles, labels, loc="upper left", bbox_to_anchor=(0.01, 0.965), ncols=4, fontsize=9)
+    fig.tight_layout(rect=(0, 0, 1, 0.955))
+    fig.savefig(FIGURES / "04_mlp_parameter_sweeps.png", bbox_inches="tight")
+    if not INTERACTIVE:
+        plt.close(fig)
