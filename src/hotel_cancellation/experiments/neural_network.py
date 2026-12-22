@@ -113,9 +113,10 @@ def run() -> None:
 
     final_curve = _fit_eval({**params, "epochs": MAX_EPOCHS}, *data)
     fig, axes = plt.subplots(1, 2, figsize=(14, 4.4))
-    for ax, (title, res, chosen) in zip(axes, [("konfiguracja wyjściowa [64, 32]", long, best_epochs),
-                                               (f"konfiguracja końcowa {list(params['hidden_layers'])}",
-                                                final_curve, params["epochs"])]):
+    panels = [(f"wyjściowa [64, 32], batch {BASELINE['batch_size']}", long, best_epochs),
+              (f"końcowa {list(params['hidden_layers'])}, batch {params['batch_size']}", final_curve,
+               params["epochs"])]
+    for ax, (title, res, chosen) in zip(axes, panels):
         ep = np.arange(1, MAX_EPOCHS + 1)
         ax.plot(ep, res["train_loss"], color=PALETTE[0], label="strata – zbiór uczący")
         ax.plot(ep, res["val_loss"], color=PALETTE[1], label="strata – walidacja")

@@ -11,11 +11,14 @@
 
 ![ROC i Precision-Recall](reports/figures/06_roc_pr_curves.png)
 
-Projekt zaliczeniowy z przedmiotu **Systemy sztucznej inteligencji**. Wykorzystuje wyłącznie metody
-z zajęć laboratoryjnych: przygotowanie danych (imputacja, skalowanie, kodowanie, IQR, PCA, selekcja
+Projekt zaliczeniowy z przedmiotu **Systemy sztucznej inteligencji**. Wykorzystuje metody
+poznane na zajęciach laboratoryjnych: przygotowanie danych (imputacja, skalowanie, kodowanie, IQR, PCA, selekcja
 cech korelacją i informacją wzajemną), klasyfikatory Naive Bayes / KNN / SVM / drzewo decyzyjne /
 Random Forest, walidację krzyżową, Grid i Randomized Search, metryki z krzywymi ROC i PR oraz wybór progu
 (Youden, minimalna odległość), wykrywanie anomalii (Isolation Forest, LOF) i sieć MLP w PyTorch.
+Spoza zajęć pochodzą tylko narzędzia pomocnicze: `Pipeline` / `ColumnTransformer` ze scikit-learn
+(przetwarzanie dopasowywane wyłącznie na foldzie uczącym, bez wycieku danych w walidacji krzyżowej)
+oraz `DummyClassifier` jako punkt odniesienia.
 
 ---
 
